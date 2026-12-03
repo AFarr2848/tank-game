@@ -16,7 +16,7 @@ class TextureManager {
   void makeTextures(int screenW, int screenH);
   void makeBufferTextures(int screenW, int screenH);
   void makeWallTex(Maze& maze);
-  void makeLightingTextures(glm::vec2 texSize);
+  void makeLightingTextures(glm::vec2 texSize, int numCascades);
 
  private:
   std::unordered_map<std::string, Texture> texMap;

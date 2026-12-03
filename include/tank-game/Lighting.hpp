@@ -5,8 +5,6 @@
 namespace Tnk {
 const int MAX_LIGHTS = 64;
 const int INTERVAL_INCREASE_FACTOR = 4;
-const int MAX_CASCADES = 4;
-// doesnt work
 const float INITIAL_LINEAR_INTERVAL = 2.0;
 
 struct PointLight {
@@ -38,6 +36,7 @@ struct MazeBakeInfo {
   glm::vec2 screenSize;
   int numCascades;
   float resolution;
+  int cascadeLevel;
 };
 
 struct CascadeInfoLocations {
@@ -62,6 +61,7 @@ struct MazeBakeLocations {
   GLint numCascades;
   GLint initialLinearInterval;
   GLint resolution;
+  GLint cascadeLevel;
 };
 
 class Lighting {
@@ -84,15 +84,16 @@ class Lighting {
   MergeInfo mergeInfo;
   MazeBakeInfo bakeInfo;
   GLint average_resolutionLocation;
+  MazeBakeLocations bakeLocations;
   float lightingResolution = 1.5;
 
   bool lightingEnabled = true;
   bool lightingResizeRequested = false;
+  int numCascades = 4;
 
  private:
   CascadeInfoLocations cascadeLocations;
   MergeInfoLocations mergeLocations;
-  MazeBakeLocations bakeLocations;
 };
 
 }  // namespace Tnk

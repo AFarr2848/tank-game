@@ -49,8 +49,9 @@ void Engine::startEngine() {
   bufferMan->makeBuffers();
   std::cout << "Making textures..." << std::endl;
   texMan->makeTextures(win->renderSize.x, win->renderSize.y);
-  texMan->makeLightingTextures(glm::vec2(win->renderSize) *
-                               glm::vec2(lighting->lightingResolution));
+  texMan->makeLightingTextures(
+      glm::vec2(win->renderSize) * glm::vec2(lighting->lightingResolution),
+      lighting->numCascades);
   texMan->makeWallTex(game->maze);
 
   bufferMan->updateBuffer("lineBuffer", game->mazeLines.data(),
@@ -67,7 +68,7 @@ void Engine::startEngine() {
 
   lighting->bakeInfo = {.mazeSize = game->mazeSize,
                         .screenSize = win->renderSize,
-                        .numCascades = MAX_CASCADES};
+                        .numCascades = lighting->numCascades};
   renderer->bakeMazeCollisions();
 
   std::cout << "Starting main loop..." << std::endl;
@@ -174,8 +175,9 @@ void Engine::restartGame() {
 
 void Engine::screenResized() {
   texMan->makeBufferTextures(win->renderSize.x, win->renderSize.y);
-  texMan->makeLightingTextures(glm::vec2(win->renderSize) *
-                               glm::vec2(lighting->lightingResolution));
+  texMan->makeLightingTextures(
+      glm::vec2(win->renderSize) * glm::vec2(lighting->lightingResolution),
+      lighting->numCascades);
 
   lighting->bakeInfo.screenSize = win->renderSize;
   renderer->bakeMazeCollisions();
@@ -189,8 +191,11 @@ void Engine::updateDrawUniforms() {
 }
 
 void Engine::changeLightingResolution(float newResolution) {
+  lighting->numCascades =
+      (int)std::ceil(std::log(362 * newResolution) / std::log(4.0f));
   lighting->lightingResolution = newResolution;
-  texMan->makeLightingTextures(glm::vec2(win->renderSize) *
-                               glm::vec2(lighting->lightingResolution));
+  texMan->makeLightingTextures(
+      glm::vec2(win->renderSize) * glm::vec2(lighting->lightingResolution),
+      lighting->numCascades);
   renderer->bakeMazeCollisions();
 }

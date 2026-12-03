@@ -94,20 +94,18 @@ void TextureManager::makeBufferTextures(int screenW, int screenH) {
                    GL_NEAREST);
 }
 
-void TextureManager::makeLightingTextures(glm::vec2 texSize) {
-  makeBlankTexture("cascade0", texSize.x, texSize.y, GL_RGBA16F, GL_HALF_FLOAT,
-                   GL_LINEAR);
-  makeBlankTexture("cascade1", texSize.x, texSize.y, GL_RGBA16F, GL_HALF_FLOAT,
-                   GL_LINEAR);
-  makeBlankTexture("cascade2", texSize.x, texSize.y, GL_RGBA16F, GL_HALF_FLOAT,
-                   GL_LINEAR);
-  makeBlankTexture("cascade3", texSize.x, texSize.y, GL_RGBA16F, GL_HALF_FLOAT,
-                   GL_LINEAR);
+void TextureManager::makeLightingTextures(glm::vec2 texSize, int numCascades) {
+  for (int i = 0; i < numCascades; i++) {
+    std::string cascadeName = "cascade" + std::to_string(i);
+    std::string mazeTexName = "mazeBakeTex" + std::to_string(i);
+    makeBlankTexture(cascadeName, texSize.x, texSize.y, GL_RGBA16F,
+                     GL_HALF_FLOAT, GL_LINEAR);
+    makeBlankTexture(mazeTexName, texSize.x, texSize.y, GL_RGBA16F,
+                     GL_HALF_FLOAT, GL_LINEAR);
+  }
   makeBlankTexture("lightingTex", texSize.x, texSize.y, GL_RGBA16F,
                    GL_HALF_FLOAT, GL_LINEAR);
   makeBlankTexture("tempLightingTex", texSize.x, texSize.y, GL_RGBA16F,
-                   GL_HALF_FLOAT, GL_LINEAR);
-  makeBlankTexture("mazeBakeTex", texSize.x, texSize.y, GL_RGBA16F,
                    GL_HALF_FLOAT, GL_LINEAR);
 }
 

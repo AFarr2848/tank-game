@@ -26,7 +26,7 @@ layout(std140) uniform LightBlock {
 
 out vec4 FragColor;
 
-vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist);
+vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist, bool hitWall);
 float castMaze(vec2 start, vec2 dir, float maxLen);
 vec4 intersectCircleLight(vec2 startPos, vec2 rayDir, float minLength, float maxLength, PointLight light);
 vec2 toUV(vec2 coord);
@@ -47,16 +47,18 @@ void main() {
   float minLength = (cascadeInfo.cascadeLevel == 0) ? 0.0 : pow(4.0, float(cascadeInfo.cascadeLevel)) * (1.0 / cascadeInfo.resolution);
   float maxLength = pow(4.0, float(cascadeInfo.cascadeLevel + 1)) * (1.0 / cascadeInfo.resolution);
 
-  float mazeDist = texelFetch(mazeDistTex, ivec2(fragX, fragY), 0)[cascadeInfo.cascadeLevel];
+  float mazeT = texelFetch(mazeDistTex, ivec2(fragX, fragY), 0).r;
+  bool hitWall = mazeT < 0.999;
+  float mazeDist = hitWall ? mazeT * maxLength : maxLength;
+
 
   //FragColor = vec4(vec3(mazeDist / maxLength), 1.0);
-  FragColor = vec4(castRay(probeCenter, rayAngle, minLength, maxLength, mazeDist).rgba);
+  FragColor = vec4(castRay(probeCenter, rayAngle, minLength, maxLength, mazeDist, hitWall).rgba);
   return;
 }
 
-vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist) {
+vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist, bool hitWall) {
   vec2 rayDir = vec2(cos(angle), sin(angle));
-  bool hitWall = mazeDist < maxLength - 0.01;
 
   vec3 raySum = vec3(0.0);
   float transmittance = 1.0;

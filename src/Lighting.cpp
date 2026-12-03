@@ -24,7 +24,7 @@ void Lighting::incrementMergeUniforms(int cascadeLevel) {
 
 void Lighting::setMazeBakeUniforms() {
   glUniform1i(bakeLocations.mazeSize, bakeInfo.mazeSize);
-  glUniform1i(bakeLocations.numCascades, MAX_CASCADES);
+  glUniform1i(bakeLocations.numCascades, numCascades);
   glUniform2f(bakeLocations.screenSize, bakeInfo.screenSize.x,
               bakeInfo.screenSize.y);
   glUniform1f(bakeLocations.resolution, lightingResolution);
@@ -41,6 +41,8 @@ void Lighting::initMazeBakeLocations(GLuint shaderProgram) {
       glGetUniformLocation(shaderProgram, "mazeInfo.resolution");
   bakeLocations.initialLinearInterval =
       glGetUniformLocation(shaderProgram, "mazeInfo.initialLinearInterval");
+  bakeLocations.cascadeLevel =
+      glGetUniformLocation(shaderProgram, "mazeInfo.cascadeLevel");
 }
 
 void Lighting::setCascadeInfoUniforms() {

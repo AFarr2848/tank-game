@@ -7,6 +7,7 @@ struct MazeBakeInfo {
   int numCascades;
   float resolution;
   float initialLinearInterval;
+  int cascadeLevel;
 };
 
 uniform sampler2D mazeTex;
@@ -16,18 +17,19 @@ out vec4 FragColor;
 
 float castMaze(vec2 start, vec2 dir, float maxLen);
 
+
 void main() {
-  float outColor[4];
-  for (int c = 0; c < mazeInfo.numCascades; c++) {
-    float L = mazeInfo.initialLinearInterval * exp2(float(c));
-    vec2 probeCenter = (floor(gl_FragCoord.xy / L) + 0.5) * L / mazeInfo.resolution;
-    int Li = int(L);
-    int rayNum = (int(gl_FragCoord.x) % Li) + Li * (int(gl_FragCoord.y) % Li);
-    float angle = (float(rayNum) + 0.5) * (2.0 * PI / (L * L));
-    float maxLen = pow(4.0, float(c + 1)) * (1.0 / mazeInfo.resolution);
-    outColor[c] = castMaze(probeCenter, vec2(cos(angle), sin(angle)), maxLen);
-  }
-  FragColor = vec4(outColor[0], outColor[1], outColor[2], outColor[3]);
+  int c = mazeInfo.cascadeLevel;
+  float L = mazeInfo.initialLinearInterval * exp2(float(c));
+  vec2 probeCenter = (floor(gl_FragCoord.xy / L) + 0.5) * L / mazeInfo.resolution;
+  int Li = int(L);
+  int rayNum = (int(gl_FragCoord.x) % Li) + Li * (int(gl_FragCoord.y) % Li);
+  float angle = (float(rayNum) + 0.5) * (2.0 * PI / (L * L));
+
+  float maxLen = pow(4.0, float(c + 1)) / mazeInfo.resolution;
+
+  float dist = castMaze(probeCenter, vec2(cos(angle), sin(angle)), maxLen);
+  FragColor = vec4(dist / maxLen, 0.0, 0.0, 1.0);
 }
 
 float castMaze(vec2 start, vec2 dir, float maxLen) {

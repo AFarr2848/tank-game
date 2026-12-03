@@ -64,13 +64,14 @@ void Renderer::drawCascades(std::array<PointLight, MAX_LIGHTS>& lights) {
   bufferMan.updateBuffer("lightBuffer", lights.data(),
                          sizeof(PointLight) * MAX_LIGHTS);
   bufferMan.get("lightBuffer").bind();
-  glBindTexture(GL_TEXTURE_2D, texMan.get("mazeBakeTex").texID);
 
   glBindBufferBase(GL_UNIFORM_BUFFER, 0, bufferMan.get("lightBuffer").bufferID);
   bufferMan.get("emptyBuffer").bind();
-  for (int i = 0; i < MAX_CASCADES; i++) {
+  for (int i = 0; i < lighting.numCascades; i++) {
     lighting.incrementCascadeUniforms(i);
     lighting.setCascadeInfoUniforms();
+    glBindTexture(GL_TEXTURE_2D,
+                  texMan.get("mazeBakeTex" + std::to_string(i)).texID);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
                            texMan.get("cascade" + std::to_string(i)).texID, 0);
     glClearColor(0, 0, 0, 0);
@@ -94,8 +95,9 @@ void Renderer::mergeCascades() {
                                    "lowCascade"),
               1);
 
-  std::string currentReadTex = "cascade3";
-  for (int i = MAX_CASCADES - 1; i > 0; i--) {
+  std::string currentReadTex =
+      "cascade" + std::to_string(lighting.numCascades - 1);
+  for (int i = lighting.numCascades - 1; i > 0; i--) {
     lighting.incrementMergeUniforms(i - 1);
     std::string currentFBTex =
         (currentReadTex == "lightingTex") ? "tempLightingTex" : "lightingTex";
@@ -118,6 +120,7 @@ void Renderer::mergeCascades() {
     glDrawArrays(GL_TRIANGLES, 0, 6);
     currentReadTex = currentFBTex;
   }
+  finalLightingTex = currentReadTex;
 }
 
 void Renderer::combineLighting() {
@@ -136,7 +139,7 @@ void Renderer::combineLighting() {
               1);
 
   glActiveTexture(GL_TEXTURE1);
-  glBindTexture(GL_TEXTURE_2D, texMan.get("lightingTex").texID);
+  glBindTexture(GL_TEXTURE_2D, texMan.get(finalLightingTex).texID);
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, texMan.get("mazeTex").texID);
 
@@ -159,16 +162,21 @@ void Renderer::drawImage() {
 void Renderer::bakeMazeCollisions() {
   glDisable(GL_BLEND);
   glBindFramebuffer(GL_FRAMEBUFFER, texMan.fbo);
-  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                         texMan.get("mazeBakeTex").texID, 0);
+  for (int i = 0; i < lighting.numCascades; i++) {
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                           texMan.get("mazeBakeTex" + std::to_string(i)).texID,
+                           0);
 
-  glm::vec2 lightSize = glm::vec2(win.renderSize) * lighting.lightingResolution;
-  glViewport(0, 0, lightSize.x, lightSize.y);
+    glm::vec2 lightSize =
+        glm::vec2(win.renderSize) * lighting.lightingResolution;
+    glViewport(0, 0, lightSize.x, lightSize.y);
 
-  GLuint shader = shaderMan.shaderProgramMap["mazeBakeProgram"];
-  glUseProgram(shader);
-  bufferMan.get("emptyBuffer").bind();
-  lighting.setMazeBakeUniforms();
-  glBindTexture(GL_TEXTURE_2D, texMan.get("wallTex").texID);
-  glDrawArrays(GL_TRIANGLES, 0, 6);
+    GLuint shader = shaderMan.shaderProgramMap["mazeBakeProgram"];
+    glUseProgram(shader);
+    bufferMan.get("emptyBuffer").bind();
+    lighting.setMazeBakeUniforms();
+    glUniform1i(lighting.bakeLocations.cascadeLevel, i);
+    glBindTexture(GL_TEXTURE_2D, texMan.get("wallTex").texID);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+  }
 }

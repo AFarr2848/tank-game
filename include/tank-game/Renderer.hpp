@@ -38,5 +38,7 @@ class Renderer {
   BufferManager& bufferMan;
   TextureManager& texMan;
   Lighting& lighting;
+
+  std::string finalLightingTex;
 };
 }  // namespace Tnk
