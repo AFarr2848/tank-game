@@ -83,6 +83,11 @@ void Engine::mainLoop(void* arg) {
 }
 
 void Engine::update() {
+  if (restartRequested) {
+    restartGame();
+    restartRequested = false;
+  }
+
   if (win->resized) {
     screenResized();
     win->resized = false;
@@ -137,8 +142,9 @@ void Engine::doGui() {
   gui->beginDraw();
 
   if (game->gameOver) {
-    if (gui->drawGameOver(game->enemyManager.maxTankValue))
-      emscripten_run_script("window.location.reload();");
+    if (gui->drawGameOver(game->enemyManager.maxTankValue)) {
+      restartRequested = true;
+    }
   } else if (game->gamePaused) {
     game->gamePaused = gui->drawPauseMenu();
     lighting->lightingEnabled = gui->values.enableLighting;
@@ -154,6 +160,16 @@ void Engine::doGui() {
     }
   }
   gui->endDraw();
+}
+void Engine::restartGame() {
+  game = std::make_unique<Game>(*inputHelper, *timingData, *gui);
+  game->startGame();
+  texMan->makeWallTex(game->maze);
+  bufferMan->updateBuffer("lineBuffer", game->mazeLines.data(),
+                          sizeof(glm::vec2) * game->mazeLines.size());
+  lighting->bakeInfo.mazeSize = game->mazeSize;
+  updateDrawUniforms();
+  screenResized();
 }
 
 void Engine::screenResized() {

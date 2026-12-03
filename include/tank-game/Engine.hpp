@@ -33,11 +33,14 @@ class Engine {
   std::unique_ptr<Lighting> lighting;
   std::unique_ptr<Gui> gui;
 
+  bool restartRequested = false;
+
   static void mainLoop(void* arg);
   void update();
   void screenResized();
   void updateDrawUniforms();
   void doGui();
   void changeLightingResolution(float newResolution);
+  void restartGame();
 };
 }  // namespace Tnk
