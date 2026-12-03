@@ -26,7 +26,7 @@ class Renderer {
   void drawMaze(const std::vector<glm::vec2>& lines);
 
   void drawSprites(const std::vector<Sprite>& sprites);
-  void drawImage();
+  void drawImage(std::string texName);
   void drawCascades(std::array<PointLight, MAX_LIGHTS>& lights);
   void mergeCascades();
   void combineLighting();

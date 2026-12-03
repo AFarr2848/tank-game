@@ -125,8 +125,10 @@ void Renderer::mergeCascades() {
 
 void Renderer::combineLighting() {
   glEnable(GL_BLEND);
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
-  glViewport(0, 0, win.realSize.x, win.realSize.y);
+  glBindFramebuffer(GL_FRAMEBUFFER, texMan.fbo);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         texMan.get("finalLightingTex").texID, 0);
+  glViewport(0, 0, win.renderSize.x, win.renderSize.y);
 
   GLuint shader = shaderMan.shaderProgramMap["averageProgram"];
   glUseProgram(shader);
@@ -146,16 +148,16 @@ void Renderer::combineLighting() {
   glUniform1f(lighting.average_resolutionLocation, lighting.lightingResolution);
 
   bufferMan.get("emptyBuffer").bind();
-  glDrawArrays(GL_TRIANGLES, 0, 6);
+  glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
-void Renderer::drawImage() {
+void Renderer::drawImage(std::string texName) {
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   glViewport(0, 0, win.realSize.x, win.realSize.y);
   GLuint shader = shaderMan.shaderProgramMap["imageProgram"];
   glUseProgram(shader);
   bufferMan.get("emptyBuffer").bind();
-  glBindTexture(GL_TEXTURE_2D, texMan.get("mazeTex").texID);
+  glBindTexture(GL_TEXTURE_2D, texMan.get(texName).texID);
   glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 

@@ -18,7 +18,7 @@ vec3 probeLight(ivec2 probe, ivec2 maxProbe) {
       sum += texelFetch(lightingTex, o + ivec2(x, y), 0).rgb;
     }
   }
-  return sum * 0.25;
+  return sum / float(baseInterval * baseInterval);
 }
 
 void main() {

@@ -92,6 +92,8 @@ void TextureManager::makeTextures(int screenW, int screenH) {
 void TextureManager::makeBufferTextures(int screenW, int screenH) {
   makeBlankTexture("mazeTex", screenW, screenH, GL_RGBA8, GL_UNSIGNED_BYTE,
                    GL_NEAREST);
+  makeBlankTexture("finalLightingTex", screenW, screenH, GL_RGBA16F,
+                   GL_HALF_FLOAT, GL_NEAREST);
 }
 
 void TextureManager::makeLightingTextures(glm::vec2 texSize, int numCascades) {

@@ -72,7 +72,7 @@ void Engine::startEngine() {
   renderer->bakeMazeCollisions();
 
   std::cout << "Starting main loop..." << std::endl;
-  emscripten_set_main_loop_arg(mainLoop, this, 60, 1);
+  emscripten_set_main_loop_arg(mainLoop, this, 0, 1);
 
   glfwDestroyWindow(win->window);
   glfwTerminate();
@@ -125,9 +125,9 @@ void Engine::update() {
   // scale images to screen
   if (lighting->lightingEnabled) {
     renderer->combineLighting();
-
+    renderer->drawImage("finalLightingTex");
   } else {
-    renderer->drawImage();
+    renderer->drawImage("mazeTex");
   }
 
   // do gui
