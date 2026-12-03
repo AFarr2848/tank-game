@@ -35,7 +35,9 @@ void Engine::startEngine() {
   game = std::make_unique<Game>(*inputHelper, *timingData, *gui);
 
   win->renderSize = glm::vec2(256);
+
   lighting->lightingResolution = gui->values.lightingResolution;
+  lighting->numCascades = cascadesFor(lighting->lightingResolution);
   lighting->lightingEnabled = gui->values.enableLighting;
 
   std::cout << "Window init..." << std::endl;
@@ -162,6 +164,13 @@ void Engine::doGui() {
   }
   gui->endDraw();
 }
+
+int Engine::cascadesFor(float res) {
+  float diag = glm::length(glm::vec2(win->renderSize));
+  int n = (int)std::ceil(std::log(std::max(diag * res, 4.0f)) / std::log(4.0f));
+  return std::max(n, 1);
+}
+
 void Engine::restartGame() {
   game = std::make_unique<Game>(*inputHelper, *timingData, *gui);
   game->startGame();
@@ -191,8 +200,7 @@ void Engine::updateDrawUniforms() {
 }
 
 void Engine::changeLightingResolution(float newResolution) {
-  lighting->numCascades =
-      (int)std::ceil(std::log(362 * newResolution) / std::log(4.0f));
+  lighting->numCascades = cascadesFor(newResolution);
   lighting->lightingResolution = newResolution;
   texMan->makeLightingTextures(
       glm::vec2(win->renderSize) * glm::vec2(lighting->lightingResolution),

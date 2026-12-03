@@ -49,7 +49,7 @@ void Renderer::drawSprites(const std::vector<Sprite>& sprites) {
     glUniformMatrix3fv(shaderLocation, 1, GL_FALSE,
                        glm::value_ptr(sprite.bounds.getTransformation()));
 
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
   }
 }
 
@@ -76,7 +76,7 @@ void Renderer::drawCascades(std::array<PointLight, MAX_LIGHTS>& lights) {
                            texMan.get("cascade" + std::to_string(i)).texID, 0);
     glClearColor(0, 0, 0, 0);
     glClear(GL_COLOR_BUFFER_BIT);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
   }
 }
 
@@ -117,7 +117,7 @@ void Renderer::mergeCascades() {
     //                  ", Lower= " + std::to_string(i - 1) +
     //                  ", FB= " + currentFBTex
     // << std::endl;
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
     currentReadTex = currentFBTex;
   }
   finalLightingTex = currentReadTex;
@@ -179,6 +179,6 @@ void Renderer::bakeMazeCollisions() {
     lighting.setMazeBakeUniforms();
     glUniform1i(lighting.bakeLocations.cascadeLevel, i);
     glBindTexture(GL_TEXTURE_2D, texMan.get("wallTex").texID);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
   }
 }
