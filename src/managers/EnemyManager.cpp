@@ -1,6 +1,5 @@
 #include "tank-game/managers/EnemyManager.hpp"
 #include <algorithm>
-#include <cstddef>
 #include <memory>
 #include <numbers>
 #include <queue>
@@ -42,6 +41,7 @@ void EnemyManager::initEnemyTypes() {
   dorkInfo.texture = "enemyDork";
   dorkInfo.lightColor = glm::vec3(0);
   dorkInfo.bulletColor = {3.0, 0.0, 2.0};
+  dorkInfo.spawnWeight = 4;
   enemyTypes["dork"] = dorkInfo;
 
   EnemyTankCreateInfo trooperInfo = {
@@ -56,6 +56,7 @@ void EnemyManager::initEnemyTypes() {
   trooperInfo.texture = "enemyTrooper";
   trooperInfo.lightColor = glm::vec3(0);
   trooperInfo.bulletColor = {8.0, 1.0, 2.0};
+  trooperInfo.spawnWeight = 3;
   enemyTypes["trooper"] = trooperInfo;
 
   EnemyTankCreateInfo sprayerInfo = {
@@ -70,6 +71,7 @@ void EnemyManager::initEnemyTypes() {
   sprayerInfo.texture = "enemySprayer";
   sprayerInfo.lightColor = glm::vec3(2.0, 1.0, 1.0);
   sprayerInfo.bulletColor = {10.0, 0.0, 0.0};
+  sprayerInfo.spawnWeight = 1;
   enemyTypes["sprayer"] = sprayerInfo;
 
   EnemyTankCreateInfo sniperInfo = {
@@ -85,6 +87,7 @@ void EnemyManager::initEnemyTypes() {
   sniperInfo.texture = "enemySniper";
   sniperInfo.lightColor = glm::vec3(0.0, 1.0, 3.0);
   sniperInfo.bulletColor = {0.0, 4.0, 10.0};
+  sniperInfo.spawnWeight = 1;
   enemyTypes["sniper"] = sniperInfo;
 
   EnemyTankCreateInfo chaserInfo = {
@@ -95,6 +98,7 @@ void EnemyManager::initEnemyTypes() {
   chaserInfo.texture = "enemyRam";
   chaserInfo.bounds.size *= 1.5;
   chaserInfo.lightColor = glm::vec3(1.0, 3.0, 1.0);
+  chaserInfo.spawnWeight = 2;
   enemyTypes["chaser"] = chaserInfo;
 }
 
@@ -116,28 +120,35 @@ void EnemyManager::updateEnemyAI(EnemyTank& tank,
 }
 
 std::string EnemyManager::getRandomTankName(int maxValue) {
-  std::vector<std::string> names;
+  std::vector<std::pair<std::string, int>> pool;
+  int totalWeight = 0;
   for (const auto& [name, info] : enemyTypes) {
-    if (info.tankValue <= maxValue)
-      names.push_back(name);
+    if (info.tankValue <= maxValue) {
+      pool.push_back({name, info.spawnWeight});
+      std::cout << name << std::endl;
+      totalWeight += info.spawnWeight;
+    }
   }
-  if (names.empty())
+  if (pool.empty())
     return "dork";
 
-  int tankIndex = Random::getInt(0, int(names.size() - 1));
-
-  return names[tankIndex];
+  int roll = Random::getInt(0, totalWeight - 1);
+  for (const auto& [name, w] : pool) {
+    if (roll < w)
+      return name;
+    roll -= w;
+  }
+  return pool.back().first;
 }
 
 void EnemyManager::trySpawnTank(PlayerTank& playerTank, Maze& maze) {
-  if (nextTankSpawn == "") {
-    int maxValue = maxTankValue / 2;
-    nextTankSpawn = getRandomTankName(maxValue);
-  }
+  if (nextTankSpawn.empty())
+    nextTankSpawn = getRandomTankName(maxTankValue);
 
-  else if (getTotalTankValues() < maxTankValue) {
+  int cost = enemyTypes[nextTankSpawn].tankValue;
+  if (getTotalTankValues() + cost <= maxTankValue) {
     addTank(nextTankSpawn, playerTank, maze);
-    nextTankSpawn = "";
+    nextTankSpawn.clear();
   }
 }
 
@@ -193,7 +204,6 @@ int EnemyManager::getTotalTankValues() {
 bool EnemyManager::checkPlayerCollisions(PlayerTank& playerTank) {
   for (const std::unique_ptr<EnemyTank>& t : enemyTanks) {
     if (auto* chaser = dynamic_cast<EnemyTankChaser*>(t.get())) {
-      std::print("yup");
       if (chaser->bounds.contains(playerTank.bounds.center)) {
         return true;
       }

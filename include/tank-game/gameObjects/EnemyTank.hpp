@@ -13,6 +13,7 @@ struct TankAI {
 };
 struct EnemyTankCreateInfo : public TankCreateInfo {
   int tankValue = 1;
+  int spawnWeight = 1;
   int maxRicochets = 1;
   float shotTolerance = std::numbers::pi / 32;
   glm::vec3 initialLight = {5.0, 3.0, 1.0};
@@ -23,11 +24,13 @@ class EnemyTank : public Tank {
   EnemyTank(EnemyTankCreateInfo info) : Tank(info) {
     maxRicochets = info.maxRicochets;
     tankValue = info.tankValue;
+    spawnWeight = info.spawnWeight;
     tankAI.shotTolerance = info.shotTolerance;
     spawnLightColor = info.initialLight;
   };
 
   int tankValue;
+  int spawnWeight;
   float timeAlive = 0;
   TankAI tankAI;
 

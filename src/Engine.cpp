@@ -71,7 +71,7 @@ void Engine::startEngine() {
   renderer->bakeMazeCollisions();
 
   std::cout << "Starting main loop..." << std::endl;
-  emscripten_set_main_loop_arg(mainLoop, this, 0, 1);
+  emscripten_set_main_loop_arg(mainLoop, this, 60, 1);
 
   glfwDestroyWindow(win->window);
   glfwTerminate();

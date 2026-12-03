@@ -11,7 +11,7 @@ class Bullet {
       : bounds(bounds), sprite(this->bounds) {
     sprite.texture = "bullet";
     light = PointLight{.location = bounds.center,
-                       .radius = 0.01,
+                       .radius = bounds.size.x / 2,
                        .color = glm::vec3(0.5f, 0.0f, 0.2f) * glm::vec3(25.0)};
     this->ownerID = ownerID;
     this->maxBounces = maxBounces;
@@ -20,7 +20,7 @@ class Bullet {
     sprite.texture = "bullet";
     this->ownerID = ownerID;
     light = PointLight{.location = bounds.center,
-                       .radius = 0.01,
+                       .radius = bounds.size.x / 2,
                        .color = glm::vec3(0.5f, 0.0f, 0.2f) * glm::vec3(25.0)};
   }
 

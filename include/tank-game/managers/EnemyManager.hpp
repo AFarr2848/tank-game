@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 #include <unordered_map>
 #include "tank-game/gameObjects/EnemyTank.hpp"
 namespace Tnk {
@@ -7,7 +8,7 @@ class EnemyManager {
  public:
   std::vector<std::unique_ptr<EnemyTank>> enemyTanks;
   std::unordered_map<std::string, EnemyTankCreateInfo> enemyTypes;
-  int maxTankValue = 1;
+  int maxTankValue = 2;
 
   void addTank(std::string type, PlayerTank& playerTank, Maze& maze);
   std::unique_ptr<EnemyTank>* getEnemyByID(uint32_t id);
