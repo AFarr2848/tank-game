@@ -86,7 +86,6 @@ void Engine::mainLoop(void* arg) {
 }
 
 void Engine::update() {
-  std::cout << game->numLights << std::endl;
   if (restartRequested) {
     restartGame();
     restartRequested = false;

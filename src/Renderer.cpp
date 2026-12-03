@@ -55,9 +55,6 @@ void Renderer::drawSprites(const std::vector<Sprite>& sprites) {
 }
 
 void Renderer::drawCascades(std::array<PointLight, MAX_LIGHTS>& lights) {
-  std::cout << "render " << glm::to_string(win.renderSize) << " real "
-            << glm::to_string(win.realSize) << " cascades "
-            << lighting.numCascades << std::endl;
   glDisable(GL_BLEND);
   glBindFramebuffer(GL_FRAMEBUFFER, texMan.fbo);
   glm::vec2 lightSize = glm::vec2(win.renderSize) * lighting.lightingResolution;

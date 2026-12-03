@@ -28,7 +28,9 @@ out vec4 FragColor;
 
 vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist, bool hitWall);
 float castMaze(vec2 start, vec2 dir, float maxLen);
-vec4 intersectCircleLight(vec2 startPos, vec2 rayDir, float minLength, float maxLength, PointLight light);
+vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
+                          float minLength, float maxLength, float wallDist,
+                          float bandIn, float bandOut, PointLight light);
 vec2 toUV(vec2 coord);
 
 void main() {
@@ -57,14 +59,51 @@ void main() {
   return;
 }
 
+vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
+                          float minLength, float maxLength, float wallDist,
+                          float bandIn, float bandOut, PointLight light) {
+  vec4 none = vec4(0.0, 0.0, 0.0, 1.0);
+  vec2 lightPos = (light.pos * 0.5 + 0.5) * cascadeInfo.screenSize;
+  float R = light.radius * cascadeInfo.screenSize.x * 0.5;
+  vec2 toC = lightPos - startPos;
+  float d = length(toC);
+
+  if (d <= R)
+    return minLength == 0.0 ? vec4(light.color, 0.0) : none;
+
+  float nearDist = d - R;
+  float lo = (minLength == 0.0) ? 0.0 : minLength - bandIn;
+  if (nearDist < lo || nearDist >= maxLength || nearDist >= wallDist)
+    return none;
+
+  // Blend across cascade boundaries so adjacent cascades' weights sum to 1
+  float w = 1.0;
+  if (minLength > 0.0)
+    w *= smoothstep(minLength - bandIn, minLength, nearDist);
+  w *= 1.0 - smoothstep(maxLength - bandOut, maxLength, nearDist);
+
+  float halfAng = asin(R / d);
+  float delta = abs(mod(atan(toC.y, toC.x) - rayAngle + PI, 2.0 * PI) - PI);
+  float overlap = max(0.0, min(halfWidth, delta + halfAng) - max(-halfWidth, delta - halfAng));
+  float coverage = clamp(overlap / (2.0 * halfWidth), 0.0, 1.0) * w;
+
+  return vec4(light.color * coverage, 1.0 - coverage);
+}
+
+
 vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist, bool hitWall) {
   vec2 rayDir = vec2(cos(angle), sin(angle));
 
   vec3 raySum = vec3(0.0);
   float transmittance = 1.0;
+  float bandIn  = cascadeInfo.linearInterval / cascadeInfo.resolution * 2.0;       
+  float bandOut = 2.0 * cascadeInfo.linearInterval / cascadeInfo.resolution * 2.0;
   for (int i = 0; i < 64; i++) {
     if (i >= cascadeInfo.numLights) break;
-    vec4 hit = intersectCircleLight(startPos, rayDir, minLength, mazeDist, lights[i]);
+
+    vec4 hit = intersectCircleLight(startPos, angle, cascadeInfo.rayInterval * 0.5,
+                                minLength, maxLength, mazeDist,
+                                bandIn, bandOut, lights[i]);
     raySum += transmittance * hit.rgb;
     transmittance *= hit.a;
   }
@@ -77,22 +116,3 @@ vec2 toUV(vec2 coord) {
   return coord / cascadeInfo.screenSize;
 }
 
-vec4 intersectCircleLight(vec2 startPos, vec2 rayDir, float minLength, float maxLength, PointLight light) {
-  if (maxLength <= minLength)
-    return vec4(vec3(0.0), 1.0);
-
-  vec2 lightPos = (light.pos * 0.5 + 0.5) * cascadeInfo.screenSize;
-  float lightRadius = light.radius * cascadeInfo.screenSize.x * 0.5;
-
-  vec2 toCenter = lightPos - startPos;
-  float t = dot(toCenter, rayDir);
-  t = clamp(t, minLength, max(minLength, maxLength));
-  vec2 closestPoint = startPos + rayDir * t;
-  float distSquared = dot(closestPoint - lightPos, closestPoint - lightPos);
-  float radiusSquared = lightRadius * lightRadius;
-
-  if (distSquared <= radiusSquared) {
-    return vec4(light.color, 0.0);
-  }
-  return vec4(vec3(0.0), 1.0);
-}
