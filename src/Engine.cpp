@@ -86,6 +86,7 @@ void Engine::mainLoop(void* arg) {
 }
 
 void Engine::update() {
+  std::cout << game->numLights << std::endl;
   if (restartRequested) {
     restartGame();
     restartRequested = false;
@@ -183,6 +184,7 @@ void Engine::restartGame() {
 }
 
 void Engine::screenResized() {
+  std::cout << "screen resized" << std::endl;
   texMan->makeBufferTextures(win->renderSize.x, win->renderSize.y);
   texMan->makeLightingTextures(
       glm::vec2(win->renderSize) * glm::vec2(lighting->lightingResolution),
@@ -200,6 +202,7 @@ void Engine::updateDrawUniforms() {
 }
 
 void Engine::changeLightingResolution(float newResolution) {
+  std::cout << "lighting resolution changed" << std::endl;
   lighting->numCascades = cascadesFor(newResolution);
   lighting->lightingResolution = newResolution;
   texMan->makeLightingTextures(
