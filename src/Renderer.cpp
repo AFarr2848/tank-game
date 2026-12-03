@@ -49,7 +49,7 @@ void Renderer::drawSprites(const std::vector<Sprite>& sprites) {
     glUniformMatrix3fv(shaderLocation, 1, GL_FALSE,
                        glm::value_ptr(sprite.bounds.getTransformation()));
 
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
   }
 }
 
