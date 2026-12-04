@@ -38,6 +38,7 @@ class Game {
 
   void collideBullets();
   void processInput();
+  bool shouldDestroyBullet(Bullet& b);
 
   std::vector<Bullet> bulletVec;
 };

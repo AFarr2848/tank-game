@@ -70,27 +70,32 @@ vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
   vec2 toC = lightPos - startPos;
   float d = length(toC);
 
-  if (d <= R)
-    return minLength == 0.0 ? vec4(light.color, 0.0) : none;
+  bool c0 = (minLength == 0.0);
+  if (!c0 && d <= R) return none;
 
-  float nearDist = d - R;
-  float lo = (minLength == 0.0) ? 0.0 : minLength - bandIn;
+  float s = cascadeInfo.linearInterval / cascadeInfo.resolution;
+  vec4 inside = vec4(light.color, 0.0);
+  if (c0 && d <= R - s) return inside;
+
+  float dOut = max(d, R + 1e-3);
+  float nearDist = dOut - R;
+  float lo = c0 ? 0.0 : minLength - bandIn;
   if (nearDist < lo || nearDist >= maxLength || nearDist >= wallDist)
     return none;
 
   float w = 1.0;
-  if (minLength > 0.0)
-    w *= smoothstep(minLength - bandIn, minLength, nearDist);
+  if (!c0) w *= smoothstep(minLength - bandIn, minLength, nearDist);
   w *= 1.0 - smoothstep(maxLength - bandOut, maxLength, nearDist);
 
-  float halfAng = asin(R / d);
-  float delta = abs(mod(atan(toC.y, toC.x) - rayAngle + PI, 2.0 * PI) - PI);
+  vec2 dir = d > 1e-4 ? toC : vec2(1.0, 0.0);
+  float halfAng = asin(R / dOut);
+  float delta = abs(mod(atan(dir.y, dir.x) - rayAngle + PI, 2.0 * PI) - PI);
   float overlap = max(0.0, min(halfWidth, delta + halfAng) - max(-halfWidth, delta - halfAng));
   float coverage = clamp(overlap / (2.0 * halfWidth), 0.0, 1.0) * w;
+  vec4 outside = vec4(light.color * coverage, 1.0 - coverage);
 
-  return vec4(light.color * coverage, 1.0 - coverage);
+  return c0 ? mix(inside, outside, smoothstep(R - s, R + s, d)) : outside;
 }
-
 
 vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float mazeDist, bool hitWall) {
   vec2 rayDir = vec2(cos(angle), sin(angle));
@@ -98,6 +103,8 @@ vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float
   vec3 raySum = vec3(0.0);
   float transmittance = 1.0;
   float bandIn  = cascadeInfo.linearInterval / cascadeInfo.resolution * 2.0;       
+  //float bandIn = 0.7 * minLength;
+  //float bandOut = 0.7 * maxLength;
   float bandOut = 2.0 * cascadeInfo.linearInterval / cascadeInfo.resolution * 2.0;
   for (int i = 0; i < 64; i++) {
     if (i >= cascadeInfo.numLights) break;

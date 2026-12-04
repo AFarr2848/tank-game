@@ -87,6 +87,13 @@ void Game::processInput() {
     gamePaused = !gamePaused;
 }
 
+bool Game::shouldDestroyBullet(Bullet& b) {
+  bool hitBounceLimit = b.bounces > b.maxBounces;
+  bool outsideBounds = b.bounds.center.x < -1.0f || b.bounds.center.x > 1.0f ||
+                       b.bounds.center.y < -1.0f || b.bounds.center.y > 1.0f;
+  return hitBounceLimit || outsideBounds;
+}
+
 void Game::collideBullets() {
   for (int i = 0; i < bulletVec.size(); i++) {
     Bullet& b = bulletVec.at(i);
@@ -102,7 +109,7 @@ void Game::collideBullets() {
         t->currentBullets--;
     }
   }
-  std::erase_if(bulletVec, [](auto& b) { return b.bounces > b.maxBounces; });
+  std::erase_if(bulletVec, [this](auto& b) { return shouldDestroyBullet(b); });
 
   for (auto& b : bulletVec) {
     if (b.ownerID != playerTank.id &&

@@ -2,8 +2,8 @@
 #include <iostream>
 namespace Tnk {
 struct TimingData {
-  int frames;
-  float deltaTime;
+  int frames = 0;
+  float deltaTime = 0;
 
   float averageFrameTime;
   bool requestResDown = false;
@@ -13,24 +13,27 @@ struct TimingData {
     frames++;
     framesSinceAverage++;
     deltaTime = (currentTime - lastTime) / 1000;
-    frameTimeSum += deltaTime;
-    if (frames % 180 == 0) {
-      frameTimeSum /= 180;
-      std::cout << "Average frame time: " << frameTimeSum << std::endl;
-      if (frameTimeSum > 0.016) {
+    timeSinceAverage += deltaTime;
+    if (timeSinceAverage >= 3.0f) {
+      float frameTime = timeSinceAverage / framesSinceAverage;
+      std::cout << "Average frame time: " << frameTime << std::endl;
+      if (frameTime > 0.016) {
         requestResDown = true;
-      } else if (frameTimeSum < 0.012) {
+      } else if (frameTime < 0.012) {
         requestResUp = true;
       }
+      timeSinceAverage = 0;
+      framesSinceAverage = 0;
     }
 
     lastTime = currentTime;
   }
 
  private:
-  int framesSinceAverage;
-  float frameTimeSum;
-  float lastTime;
+  float timeSinceAverage = 0;
+  int framesSinceAverage = 0;
+
+  float lastTime = 0;
 };
 
 };  // namespace Tnk
