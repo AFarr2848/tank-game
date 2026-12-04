@@ -16,14 +16,20 @@ uniform MazeBakeInfo mazeInfo;
 out vec4 FragColor;
 
 float castMaze(vec2 start, vec2 dir, float maxLen);
+void decodeTexel(ivec2 texel, ivec2 texSize, int Li,
+                 out ivec2 probe, out int rayNum);
 
 
 void main() {
   int c = mazeInfo.cascadeLevel;
   float L = mazeInfo.initialLinearInterval * exp2(float(c));
-  vec2 probeCenter = (floor(gl_FragCoord.xy / L) + 0.5) * L / mazeInfo.resolution;
+
   int Li = int(L);
-  int rayNum = (int(gl_FragCoord.x) % Li) + Li * (int(gl_FragCoord.y) % Li);
+  ivec2 probe; int rayNum;
+  //fixme
+  ivec2 lightingTexSize = ivec2(vec2(mazeInfo.screenSize) * vec2(mazeInfo.resolution));
+  decodeTexel(ivec2(gl_FragCoord.xy), lightingTexSize, Li, probe, rayNum);
+  vec2 probeCenter = (vec2(probe) + 0.5) * L / mazeInfo.resolution;
   float angle = (float(rayNum) + 0.5) * (2.0 * PI / (L * L));
 
   float maxLen = pow(4.0, float(c + 1)) / mazeInfo.resolution;
@@ -66,3 +72,12 @@ float castMaze(vec2 start, vec2 dir, float maxLen) {
   }
   return maxLen;
 }
+
+void decodeTexel(ivec2 texel, ivec2 texSize, int Li,
+                 out ivec2 probe, out int rayNum) {
+  ivec2 P   = texSize / Li;     
+  ivec2 dir = texel / P;         
+  probe     = texel - dir * P;  
+  rayNum    = dir.x + Li * dir.y;
+}
+

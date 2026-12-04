@@ -3,7 +3,7 @@
 namespace Tnk {
 class Window;
 struct GuiValues {
-  float lightingResolution = 2.0;
+  float lightingResolution = 1.0;
   std::string spawnBot = "";
   bool enableLighting = true;
   bool disableBots = false;

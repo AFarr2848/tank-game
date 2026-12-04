@@ -96,8 +96,7 @@ void Engine::update() {
     win->resized = false;
   }
   if (lighting->lightingResizeRequested) {
-    float lightingRounded = round(gui->values.lightingResolution * 32) / 32;
-    changeLightingResolution(lightingRounded);
+    changeLightingResolution(gui->values.lightingResolution);
     lighting->lightingResizeRequested = false;
   }
 
@@ -152,8 +151,7 @@ void Engine::doGui() {
     game->gamePaused = gui->drawPauseMenu();
     lighting->lightingEnabled = gui->values.enableLighting;
 
-    float lightingRounded = round(gui->values.lightingResolution * 32) / 32;
-    if (lighting->lightingResolution != lightingRounded) {
+    if (lighting->lightingResolution != gui->values.lightingResolution) {
       lighting->lightingResizeRequested = true;
     }
     if (gui->values.spawnBot != "") {

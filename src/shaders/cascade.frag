@@ -32,24 +32,25 @@ vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
                           float minLength, float maxLength, float wallDist,
                           float bandIn, float bandOut, PointLight light);
 vec2 toUV(vec2 coord);
+void decodeTexel(ivec2 texel, ivec2 texSize, int Li,
+                 out ivec2 probe, out int rayNum);
 
 void main() {
-  float linearInterval = cascadeInfo.linearInterval;
-  float rayInterval = cascadeInfo.rayInterval;
 
-  vec2 probeCenter = (floor(gl_FragCoord.xy / linearInterval) + 0.5) * linearInterval / cascadeInfo.resolution;
+  ivec2 texel = ivec2(gl_FragCoord.xy);
+  int linearInterval = int(cascadeInfo.linearInterval);
 
-  int fragX = int(gl_FragCoord.x);
-  int fragY = int(gl_FragCoord.y);
+  ivec2 probe; int rayNum;
+  decodeTexel(texel, textureSize(mazeDistTex, 0), linearInterval, probe, rayNum);
+
+  float rayAngle   = (float(rayNum) + 0.5) * cascadeInfo.rayInterval;
+  vec2 probeCenter = (vec2(probe) + 0.5) * cascadeInfo.linearInterval / cascadeInfo.resolution;
   int intervalInt = int(linearInterval);
-  int rayNum = (fragX % intervalInt) + intervalInt * (fragY % intervalInt);
-
-  float rayAngle = (float(rayNum) + 0.5) * rayInterval;
 
   float minLength = (cascadeInfo.cascadeLevel == 0) ? 0.0 : pow(4.0, float(cascadeInfo.cascadeLevel)) * (1.0 / cascadeInfo.resolution);
   float maxLength = pow(4.0, float(cascadeInfo.cascadeLevel + 1)) * (1.0 / cascadeInfo.resolution);
 
-  float mazeT = texelFetch(mazeDistTex, ivec2(fragX, fragY), 0).r;
+  float mazeT = texelFetch(mazeDistTex, texel, 0).r;
   bool hitWall = mazeT < 0.999;
   float mazeDist = hitWall ? mazeT * maxLength : maxLength;
 
@@ -58,6 +59,7 @@ void main() {
   FragColor = vec4(castRay(probeCenter, rayAngle, minLength, maxLength, mazeDist, hitWall).rgba);
   return;
 }
+
 
 vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
                           float minLength, float maxLength, float wallDist,
@@ -76,7 +78,6 @@ vec4 intersectCircleLight(vec2 startPos, float rayAngle, float halfWidth,
   if (nearDist < lo || nearDist >= maxLength || nearDist >= wallDist)
     return none;
 
-  // Blend across cascade boundaries so adjacent cascades' weights sum to 1
   float w = 1.0;
   if (minLength > 0.0)
     w *= smoothstep(minLength - bandIn, minLength, nearDist);
@@ -114,5 +115,14 @@ vec4 castRay(vec2 startPos, float angle, float minLength, float maxLength, float
 
 vec2 toUV(vec2 coord) {
   return coord / cascadeInfo.screenSize;
+}
+
+
+void decodeTexel(ivec2 texel, ivec2 texSize, int Li,
+                 out ivec2 probe, out int rayNum) {
+  ivec2 P   = texSize / Li;     
+  ivec2 dir = texel / P;         
+  probe     = texel - dir * P;  
+  rayNum    = dir.x + Li * dir.y;
 }
 

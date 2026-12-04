@@ -22,47 +22,37 @@ uniform MergeInfo mergeInfo;
 out vec4 FragColor;
 
 RayEndpointInfo getLowerEndpoint();
-vec2 getHigherCascadeUV(vec2 endpoint, int rayNum);
 
-vec4 fetchHigher(ivec2 q, int rayNum, int Hi) {
-  ivec2 probes = ivec2(mergeInfo.screenSize * mergeInfo.resolution) / Hi;
-  q = clamp(q, ivec2(0), probes - 1);
-  vec4 sum = vec4(0.0);
-  for (int k = 0; k < 4; k++) {
-    int r = rayNum * 4 + k;
-    sum += texelFetch(highCascade, q * Hi + ivec2(r % Hi, r / Hi), 0);
-  }
-  return sum * 0.25;
+vec4 sampleHigher(ivec2 dirH, vec2 f, ivec2 Ph, vec2 texSize) {
+  f = clamp(f, vec2(0.0), vec2(Ph - 1));     
+  vec2 t = vec2(dirH * Ph) + f + 0.5;       
+  return texture(highCascade, t / texSize);
 }
 
 void main() {
   ivec2 frag = ivec2(gl_FragCoord.xy);
   vec4 low = texelFetch(lowCascade, frag, 0);
-  if (low.a == 0.0) {
-    FragColor = low;
-    return;
-  }
+  if (low.a == 0.0) { FragColor = low; return; }
 
-  float L = mergeInfo.linearInterval;
-  float rayInterval = mergeInfo.rayInterval;
-  int Li = int(L);
-
-  vec2 probeCenter = (floor(gl_FragCoord.xy / L) + 0.5) * L / mergeInfo.resolution;
-  int rayNum = (frag.x % Li) + Li * (frag.y % Li);
-  float angle = (float(rayNum) + 0.5) * rayInterval;
-
-  float H = L * 2.0;
+  ivec2 size = textureSize(lowCascade, 0);
+  int Li = int(mergeInfo.linearInterval);
   int Hi = Li * 2;
-  ivec2 tile = frag / Li;
-  vec2 f = (vec2(tile) + 0.5) * 0.5 - 0.5;
-  ivec2 base = ivec2(floor(f));
-  vec2 w = fract(f);
+  ivec2 Pl = size / Li;
+  ivec2 Ph = size / Hi;
 
-  vec4 high =
-    fetchHigher(base, rayNum, Hi) * (1.0 - w.x) * (1.0 - w.y) +
-      fetchHigher(base + ivec2(1, 0), rayNum, Hi) * w.x * (1.0 - w.y) +
-      fetchHigher(base + ivec2(0, 1), rayNum, Hi) * (1.0 - w.x) * w.y +
-      fetchHigher(base + ivec2(1, 1), rayNum, Hi) * w.x * w.y;
+  ivec2 dirL  = frag / Pl;
+  ivec2 probe = frag - dirL * Pl;
+  int rayNum  = dirL.x + Li * dirL.y;
+
+  vec2 f = (vec2(probe) + 0.5) * 0.5 - 0.5;
+
+  vec4 high = vec4(0.0);
+  for (int k = 0; k < 4; k++) {
+    int r = rayNum * 4 + k;
+    high += sampleHigher(ivec2(r % Hi, r / Hi), f, Ph, vec2(size));
+  }
+  high *= 0.25;
 
   FragColor = vec4(low.rgb + low.a * high.rgb, low.a * high.a);
 }
+
