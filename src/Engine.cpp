@@ -95,6 +95,21 @@ void Engine::update() {
     screenResized();
     win->resized = false;
   }
+  if (gui->values.autoLightingRes && !game->gameOver && !game->gamePaused) {
+    if (timingData->requestResDown) {
+      gui->values.lightingResolution =
+          std::max(gui->values.lightingResolution - 0.1f, 0.1f);
+      timingData->requestResDown = false;
+      lighting->lightingResizeRequested = true;
+    }
+    if (timingData->requestResUp) {
+      gui->values.lightingResolution =
+          std::min(gui->values.lightingResolution + 0.1f, 2.0f);
+      timingData->requestResUp = false;
+      lighting->lightingResizeRequested = true;
+    }
+  }
+
   if (lighting->lightingResizeRequested) {
     changeLightingResolution(gui->values.lightingResolution);
     lighting->lightingResizeRequested = false;

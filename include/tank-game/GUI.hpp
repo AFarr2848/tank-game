@@ -7,6 +7,7 @@ struct GuiValues {
   std::string spawnBot = "";
   bool enableLighting = true;
   bool disableBots = false;
+  bool autoLightingRes = true;
 };
 class Gui {
  public:

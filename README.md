@@ -32,3 +32,15 @@ Now for the elephant in the readme: AI. This project is not vibecoded. I wrote a
 ---
 
 Every time I do a “big” project like this I can tell I learn a huge amount. Comparing the code I’m writing now to my earlier OpenGL and Vulkan tutorials is crazy. I can feel myself improving as I keep doing more stuff :). I’m sure I’ll look at this some day and think the same thing. At the end of the day, though, I don’t care about making some big professional-looking project. I’m just here to make pretty lights and learn to code. 
+
+--- 
+
+## Building
+
+  1. Install [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) and cmake
+    - Make sure `$EMSDK` is set or `/etc/profile.d/emscripten.sh` exists
+
+  2. Run `build.sh`
+
+  3. Run `emrun dist/index.html`
+
