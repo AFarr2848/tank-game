@@ -101,6 +101,9 @@ void Engine::update() {
           std::max(gui->values.lightingResolution - 0.1f, 0.1f);
       timingData->requestResDown = false;
       lighting->lightingResizeRequested = true;
+      if (gui->values.lightingResolution < 0.2f) {
+        resTooLow();
+      }
     }
     if (timingData->requestResUp) {
       gui->values.lightingResolution =
