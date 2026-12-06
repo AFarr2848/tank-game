@@ -95,7 +95,8 @@ void Engine::update() {
     screenResized();
     win->resized = false;
   }
-  if (gui->values.autoLightingRes && !game->gameOver && !game->gamePaused) {
+  if (gui->values.enableLighting && gui->values.autoLightingRes &&
+      !game->gameOver && !game->gamePaused) {
     if (timingData->requestResDown) {
       gui->values.lightingResolution =
           std::max(gui->values.lightingResolution - 0.1f, 0.1f);
