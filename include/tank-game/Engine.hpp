@@ -43,5 +43,6 @@ class Engine {
   void changeLightingResolution(float newResolution);
   void restartGame();
   int cascadesFor(float res);
+  void resTooLow();
 };
 }  // namespace Tnk

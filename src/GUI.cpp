@@ -86,8 +86,9 @@ bool Gui::drawPauseMenu() {
 
       ImGui::Checkbox("Enable Lighting", &values.enableLighting);
       ImGui::Checkbox("Auto Lighting Resolution", &values.autoLightingRes);
-      ImGui::SliderFloat("Lighting Resolution", &values.lightingResolution,
-                         0.1f, 2.0f, "%.2f");
+      if (!values.autoLightingRes)
+        ImGui::SliderFloat("Lighting Resolution", &values.lightingResolution,
+                           0.1f, 2.0f, "%.2f");
 
       ImGui::Spacing();
       ImGui::Separator();

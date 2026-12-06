@@ -155,6 +155,17 @@ void Engine::update() {
 Engine::~Engine() = default;
 Engine::Engine() = default;
 
+void Engine::resTooLow() {
+  game->gamePaused = true;
+  gui->values.autoLightingRes = false;
+  gui->values.enableLighting = false;
+  // clang-format off
+  EM_ASM(
+      alert(
+          "It looks like your device is struggling to run the lighting. Sorry! I've turned it off but you can re-enable it if you really want."););
+  // clang-format on
+}
+
 void Engine::doGui() {
   gui->beginDraw();
 
