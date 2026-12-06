@@ -17,7 +17,7 @@ struct TimingData {
     if (timeSinceAverage >= 3.0f) {
       float frameTime = timeSinceAverage / framesSinceAverage;
       std::cout << "Average frame time: " << frameTime << std::endl;
-      if (frameTime > 0.017) {
+      if (frameTime > 0.02) {
         requestResDown = true;
       } else if (frameTime < 0.012) {
         requestResUp = true;

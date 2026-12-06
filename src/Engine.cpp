@@ -113,6 +113,8 @@ void Engine::update() {
       lighting->lightingResizeRequested = true;
     }
   }
+  timingData->requestResDown = false;
+  timingData->requestResUp = false;
 
   if (lighting->lightingResizeRequested) {
     changeLightingResolution(gui->values.lightingResolution);
