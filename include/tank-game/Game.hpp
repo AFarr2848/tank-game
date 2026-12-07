@@ -35,10 +35,12 @@ class Game {
   TimingData& timingData;
   Gui& gui;
   int maxTankValue = 1;
+  bool endNotifDisplayed = false;
 
   void collideBullets();
   void processInput();
   bool shouldDestroyBullet(Bullet& b);
+  void endGame();
 
   std::vector<Bullet> bulletVec;
 };

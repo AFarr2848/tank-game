@@ -3,6 +3,7 @@
 #include <glm/gtx/string_cast.hpp>
 #include <memory>
 #include <tank-game/InputHelper.hpp>
+#include "emscripten/emscripten.h"
 #include "tank-game/GUI.hpp"
 #include "tank-game/Lighting.hpp"
 #include "tank-game/TimingData.hpp"
@@ -73,11 +74,22 @@ void Game::updateGame() {
       enemyManager.updateEnemies(playerTank, maze, bulletVec,
                                  timingData.deltaTime);
 
-    gameOver = enemyManager.checkPlayerCollisions(playerTank);
+    if (enemyManager.checkPlayerCollisions(playerTank))
+      endGame();
 
     collideBullets();
   }
   processInput();
+}
+
+void Game::endGame() {
+  gameOver = true;
+  if (enemyManager.maxTankValue >= 30 && !endNotifDisplayed) {
+    // clang-format off
+  EM_ASM(
+      alert("You win! good job"););
+    // clang-format on
+  }
 }
 
 void Game::processInput() {
@@ -114,7 +126,7 @@ void Game::collideBullets() {
   for (auto& b : bulletVec) {
     if (b.ownerID != playerTank.id &&
         playerTank.bounds.contains(b.bounds.center))
-      gameOver = true;
+      endGame();
 
     std::vector<EnemyTank*> toRemove;
     for (auto& t : enemyManager.enemyTanks) {

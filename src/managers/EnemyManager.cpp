@@ -60,7 +60,7 @@ void EnemyManager::initEnemyTypes() {
   enemyTypes["trooper"] = trooperInfo;
 
   EnemyTankCreateInfo sprayerInfo = {
-      .tankValue = 7,
+      .tankValue = 5,
       .maxRicochets = 0,
       .shotTolerance = PI / 8,
   };
